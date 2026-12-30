@@ -29,7 +29,7 @@ class bond_calc:
 
     # Limitations:
     # 1) only caluculates yield within 0 and +100% 
-    # 2) Cannot calcualte negative yields as bank would never have negative intrest rate and I am calculating the break even bank interest rate instead of YTM 
+    # 2) Cannot calcualte negative yields
     def break_even_rate (self):
         difference = self.compound_interest_total() - self.bond_total()
         # TOLERANCE = 0.01 as unlikely I will get exact match by guessing
