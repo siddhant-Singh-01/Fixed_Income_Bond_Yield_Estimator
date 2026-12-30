@@ -24,8 +24,7 @@ if st.button("+ Add bond"):
         "coupon": 50.0,
         "principal": 1000.0,
         "start_year": 2026,
-        "end_year": 2030,
-        "result": 3.82
+        "end_year": 2030
     }
     st.session_state.bond_counter += 1
     st.rerun()
@@ -84,10 +83,13 @@ def bond_page(bond_id, bond_data):
         })
         st.session_state.bonds[bond_id].pop("calculator", None)
         st.session_state.bonds[bond_id].pop("result", None)
-        calc = bc(start_year, end_year, price, coupon, principal)
-        result = calc.Yield()
-        st.session_state.bonds[bond_id]["calculator"] = calc
-        st.session_state.bonds[bond_id]["result"] = result
+        try:
+            calc = bc(start_year, end_year, price, coupon, principal)
+            result = calc.Yield()
+            st.session_state.bonds[bond_id]["calculator"] = calc
+            st.session_state.bonds[bond_id]["result"] = result
+        except (ValueError, OverflowError) as error:
+            st.error(str(error))
 
     # Displaying saved results   
     if "calculator" in st.session_state.bonds[bond_id]:
@@ -98,13 +100,15 @@ def bond_page(bond_id, bond_data):
             value=f"{result:.2f}%"
         )
         fig = pg(calc)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, use_container_width=True, key=f"chart_{bond_id}")
     
 # Generating Dynamic Tabs
 if st.session_state.bonds:
     tab_names = []
     for bond_id, bond_data in st.session_state.bonds.items():
-        tab_names.append(bond_data["name"])
+        # read the text box first so a renamed tab updates straight away
+        bond_data["name"] = st.session_state.get(f"name_{bond_id}", bond_data["name"])
+        tab_names.append(bond_data["name"] or f"Bond {bond_id}")
     tabs = st.tabs(tab_names)
     for tab, (bond_id, bond_data) in zip(tabs, st.session_state.bonds.items()):
         with tab:
