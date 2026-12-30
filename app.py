@@ -97,7 +97,7 @@ def bond_page(bond_id, bond_data):
         calc = st.session_state.bonds[bond_id]["calculator"]
         st.metric(
             label="Break-even bank interest rate",
-            value=f"{result:.2f}%"
+            value=f"{result}%"
         )
         fig = pg(calc)
         st.plotly_chart(fig, use_container_width=True, key=f"chart_{bond_id}")
